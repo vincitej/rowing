@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rigging Kalkulačka</title>
+    
+    <meta name="theme-color" content="#0f172a">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="RiggingApp">
+    
+    <link rel="manifest" href="data:application/json;base64,ewogICJuYW1lIjogIlByb2Zlc2lvbsOhbG7DrCBSaWdnaW5nIEthbGt1bMOhxIthIiwKICAic2hvcnRfbmFtZSI6ICJSaWdnaW5nIiwKICAic3RhcnRfdXJsIjogIi4iLAogICJkaXNwbGF5IjogInN0YW5kYWxvbmUiLAogICJiYWNrZ3JvdW5kX2NvbG9yIjogIiMwZjE3MmEiLAogICJ0aGVtZV9jb2xvciI6ICIjMGYxNzJhIgp9">
+
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style>
+        body { background-color: #0f172a; color: #f8fafc; -webkit-tap-highlight-color: transparent; }
+    </style>
+</head>
+<body class="antialiased min-h-screen pb-16 md:pb-8">
+
+    <div class="max-w-5xl mx-auto p-4 md:p-8">
+        
+        <header class="mb-4 md:mb-6 flex justify-between items-center">
+            <div>
+                <h1 class="text-2xl md:text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-blue-500">
+                    Rigging Kalkulačka
+                </h1>
+                <p class="text-slate-400 text-xs hidden sm:block">Plně responzivní offline PWA aplikace pro loděnice.</p>
+            </div>
+            <span id="offlineBadge" class="text-[10px] bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-2 py-1 rounded-full font-bold">
+                ✓ PWA Ready
+            </span>
+        </header>
+
+        <div class="md:hidden flex bg-slate-950 p-1 rounded-xl border border-slate-800 mb-4 sticky top-2 z-50 shadow-lg">
+            <button onclick="switchMobileTab('tab-inputs')" id="btn-tab-inputs" class="flex-1 text-center py-2 text-xs font-bold rounded-lg transition-all duration-200 bg-cyan-600 text-white">
+                1. Data
+            </button>
+            <button onclick="switchMobileTab('tab-limits')" id="btn-tab-limits" class="flex-1 text-center py-2 text-xs font-bold rounded-lg transition-all duration-200 text-slate-400">
+                2. Limity
+            </button>
+            <button onclick="switchMobileTab('tab-results')" id="btn-tab-results" class="flex-1 text-center py-2 text-xs font-bold rounded-lg transition-all duration-200 text-slate-400 flex items-center justify-center gap-1">
+                3. Výsledky <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse"></span>
+            </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8">
+            
+            <div class="space-y-6">
+                
+                <div id="tab-inputs" class="space-y-5 bg-slate-950 p-5 rounded-xl border border-slate-800 transition-all duration-200 block">
+                    <h2 class="text-base font-bold text-slate-200 border-b border-slate-800 pb-2 flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-cyan-500"></span> Základní parametry
+                    </h2>
+                    
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Disciplína a loď</label>
+                        <select id="boatType" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-3 text-sm text-white focus:outline-none focus:border-cyan-500" onchange="handleBoatTypeChange()">
+                            <optgroup label="Párové veslování (Scull)">
+                                <option value="1x">Skif (1x)</option>
+                                <option value="2x">Dvojskif (2x)</option>
+                                <option value="4x">Párová čtyřka (4x)</option>
+                            </optgroup>
+                            <optgroup label="Nepárové veslování (Sweep)">
+                                <option value="2-">Dvojka bez kormidelníka (2-)</option>
+                                <option value="4-">Čtyřka bez kormidelníka (4-)</option>
+                                <option value="8+">Osma (8+)</option>
+                            </optgroup>
+                        </select>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">2K trenažér (MM:SS)</label>
+                            <div class="flex gap-1">
+                                <input type="number" id="timeMin" value="06" min="5" max="15" class="w-1/2 bg-slate-900 border border-slate-700 rounded-lg py-2.5 text-center text-sm text-white focus:outline-none focus:border-cyan-500" oninput="calculateRigging()">
+                                <span class="text-xl text-slate-600 self-center">:</span>
+                                <input type="number" id="timeSec" value="40" min="0" max="59" class="w-1/2 bg-slate-900 border border-slate-700 rounded-lg py-2.5 text-center text-sm text-white focus:outline-none focus:border-cyan-500" oninput="calculateRigging()">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Výška veslaře (cm)</label>
+                            <input type="number" id="height" value="190" min="140" max="220" step="0.5" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-500" oninput="calculateRigging()">
+                        </div>
+                    </div>
+
+                    <div class="pt-2 border-t border-slate-800 grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Režim rozteče</label>
+                            <select id="fixRigging" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-2.5 text-xs text-white focus:outline-none focus:border-cyan-500" onchange="toggleRiggingMode()">
+                                <option value="flexible">Počítat ideál lodi</option>
+                                <option value="fixed">Zafixovat rozteč</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label id="spanLabel" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Rozteč (cm)</label>
+                            <input type="number" id="span" value="160.0" min="65" max="180" step="0.1" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-500 disabled:opacity-40 disabled:bg-slate-950" oninput="calculateRigging()">
+                        </div>
+                    </div>
+                </div>
+
+                <div id="tab-limits" class="space-y-4 bg-slate-950 p-5 rounded-xl border border-slate-800 transition-all duration-200 hidden md:block">
+                    <div class="flex justify-between items-center border-b border-slate-800 pb-2">
+                        <h2 class="text-base font-bold text-slate-200 flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-amber-500"></span> Limity konstrukce vesel
+                        </h2>
+                        <button type="button" onclick="resetToDefaults()" class="text-[10px] bg-slate-800 hover:bg-slate-700 text-amber-400 font-bold px-2 py-1.5 rounded transition-colors duration-150 border border-slate-700">
+                            Resetovat
+                        </button>
+                    </div>
+                    
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-[10px] uppercase font-bold text-slate-400 mb-1">Min. délka (cm)</label>
+                            <input type="number" id="cfgMinLength" value="281.0" step="0.5" class="w-full bg-slate-900 border border-slate-800 rounded-lg px-3 py-2 text-sm text-slate-300" oninput="calculateRigging()">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] uppercase font-bold text-slate-400 mb-1">Max. délka (cm)</label>
+                            <input type="number" id="cfgMaxLength" value="293.0" step="0.5" class="w-full bg-slate-900 border border-slate-800 rounded-lg px-3 py-2 text-sm text-slate-300" oninput="calculateRigging()">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] uppercase font-bold text-slate-400 mb-1">Min. vnitřní (cm)</label>
+                            <input type="number" id="cfgMinInboard" value="85.0" step="0.5" class="w-full bg-slate-900 border border-slate-800 rounded-lg px-3 py-2 text-sm text-slate-300" oninput="calculateRigging()">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] uppercase font-bold text-slate-400 mb-1">Max. vnitřní (cm)</label>
+                            <input type="number" id="cfgMaxInboard" value="91.0" step="0.5" class="w-full bg-slate-900 border border-slate-800 rounded-lg px-3 py-2 text-sm text-slate-300" oninput="calculateRigging()">
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <div id="tab-results" class="flex flex-col justify-between space-y-6 transition-all duration-200 hidden md:flex">
+                
+                <div class="bg-slate-950 p-5 rounded-xl border border-slate-800 space-y-4 flex-1">
+                    <h2 class="text-lg font-bold text-slate-200 border-b border-slate-800 pb-2">Doporučené rigging hodnoty</h2>
+                    
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="bg-slate-900 p-4 rounded-lg border border-slate-800 col-span-2 shadow-inner">
+                            <span class="text-[10px] uppercase font-bold text-slate-500 block">Celková délka vesla</span>
+                            <div class="text-4xl font-black text-cyan-400 mt-1" id="resTotalLength">-</div>
+                        </div>
+                        <div class="bg-slate-900 p-3 rounded-lg border border-slate-800 shadow-inner">
+                            <span class="text-[10px] uppercase font-bold text-slate-500 block">Vnitřní páka (Inboard)</span>
+                            <div class="text-2xl font-black text-emerald-400 mt-1" id="resInboard">-</div>
+                        </div>
+                        <div class="bg-slate-900 p-3 rounded-lg border border-slate-800 shadow-inner">
+                            <span class="text-[10px] uppercase font-bold text-slate-500 block">Pákový poměr</span>
+                            <div class="text-2xl font-black text-slate-300 mt-1" id="resRatio">-</div>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-900 p-3 rounded-lg border border-slate-800 flex justify-between items-center shadow-inner">
+                        <div>
+                            <span class="text-[10px] uppercase font-bold text-slate-500 block" id="resSpanTitle">Vypočtená rozteč</span>
+                            <span class="text-lg font-bold text-slate-200" id="resSpanValue">- cm</span>
+                        </div>
+                        <span id="resSpanBadge" class="text-[10px] px-2 py-1 rounded font-bold bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">-</span>
+                    </div>
+
+                    <div id="overlapWrapper" class="space-y-3">
+                        <div id="overlapRow" class="p-3 rounded-lg border transition-colors duration-200 text-sm">
+                            <div class="flex justify-between items-center">
+                                <span class="font-medium text-slate-300">Překrytí rukojetí (Overlap):</span>
+                                <strong class="text-base font-black" id="resOverlap">- cm</strong>
+                            </div>
+                            <div class="text-[11px] mt-1 text-slate-400" id="overlapEvaluation"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-slate-900/50 p-3 rounded-lg border border-slate-800 text-xs space-y-1.5 text-slate-400">
+                        <div class="flex justify-between"><span>Vypočtený trenažérový výkon:</span> <strong class="text-slate-200" id="resWatts">- W</strong></div>
+                        <div class="flex justify-between"><span>Cílový rozsah a úhly záběru:</span> <strong class="text-slate-200" id="resAngles">-</strong></div>
+                    </div>
+                </div>
+
+                <div id="warningBox" class="hidden p-4 bg-amber-500/10 border border-amber-500/30 rounded-xl text-xs text-amber-400 space-y-1 shadow-lg">
+                    <strong>Biomechanické varování:</strong>
+                    <p id="warningText" class="leading-relaxed"></p>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Definice konstant
+        const DEFAULTS = {
+            scull: { minL: 281.0, maxL: 293.0, minI: 85.0, maxI: 91.0, span: 160.0 },
+            sweep: { minL: 368.0, maxL: 378.0, minI: 112.0, maxI: 116.0, span: 84.5 }
+        };
+
+        let currentCategory = 'scull'; 
+
+        // Funkce mobilního přepínání tabů
+        function switchMobileTab(activeTabId) {
+            if (window.innerWidth >= 768) return; 
+
+            const tabs = ['tab-inputs', 'tab-limits', 'tab-results'];
+            tabs.forEach(tabId => {
+                const el = document.getElementById(tabId);
+                const btn = document.getElementById('btn-' + tabId);
+                if (tabId === activeTabId) {
+                    el.classList.remove('hidden');
+                    if(tabId === 'tab-results') el.classList.add('flex');
+                    btn.className = "flex-1 text-center py-2 text-xs font-bold rounded-lg transition-all duration-200 bg-cyan-600 text-white shadow";
+                } else {
+                    el.classList.add('hidden');
+                    el.classList.remove('flex');
+                    btn.className = "flex-1 text-center py-2 text-xs font-bold rounded-lg transition-all duration-200 text-slate-400";
+                }
+            });
+        }
+
+        function resetToDefaults() {
+            const d = DEFAULTS[currentCategory];
+            document.getElementById('cfgMinLength').value = d.minL.toFixed(1);
+            document.getElementById('cfgMaxLength').value = d.maxL.toFixed(1);
+            document.getElementById('cfgMinInboard').value = d.minI.toFixed(1);
+            document.getElementById('cfgMaxInboard').value = d.maxI.toFixed(1);
+            calculateRigging();
+        }
+
+        function handleBoatTypeChange() {
+            const boatType = document.getElementById('boatType').value;
+            const isSweep = (boatType === '2-' || boatType === '4-' || boatType === '8+');
+            const newCategory = isSweep ? 'sweep' : 'scull';
+
+            if (newCategory !== currentCategory) {
+                currentCategory = newCategory;
+                resetToDefaults(); 
+                if (document.getElementById('fixRigging').value === 'fixed') {
+                    document.getElementById('span').value = DEFAULTS[currentCategory].span.toFixed(1);
+                }
+            }
+            toggleRiggingMode();
+        }
+
+        function toggleRiggingMode() {
+            const mode = document.getElementById('fixRigging').value;
+            const spanInput = document.getElementById('span');
+            const resSpanTitle = document.getElementById('resSpanTitle');
+            const resSpanBadge = document.getElementById('resSpanBadge');
+
+            if (mode === 'fixed') {
+                spanInput.disabled = false;
+                resSpanTitle.innerText = "Zafixovaná rozteč lodi";
+                resSpanBadge.innerText = "Uzamčeno";
+                resSpanBadge.className = "text-[10px] px-2 py-1 rounded font-bold bg-amber-500/10 text-amber-400 border border-amber-500/20";
+            } else {
+                spanInput.disabled = true;
+                spanInput.value = (currentCategory === 'sweep') ? "84.5" : "160.0";
+                resSpanTitle.innerText = "Vypočtená ideální rozteč";
+                resSpanBadge.innerText = "Optimální";
+                resSpanBadge.className = "text-[10px] px-2 py-1 rounded font-bold bg-cyan-500/10 text-cyan-400 border border-cyan-500/20";
+            }
+            calculateRigging();
+        }
+
+        function calculateRigging() {
+            const boatType = document.getElementById('boatType').value;
+            const min = parseInt(document.getElementById('timeMin').value);
+            const sec = parseInt(document.getElementById('timeSec').value);
+            const height = parseFloat(document.getElementById('height').value);
+            const mode = document.getElementById('fixRigging').value;
+            let span = parseFloat(document.getElementById('span').value);
+
+            const isSweep = (currentCategory === 'sweep');
+
+            const minLength = parseFloat(document.getElementById('cfgMinLength').value) || 0;
+            const maxLength = parseFloat(document.getElementById('cfgMaxLength').value) || 999;
+            const minInboard = parseFloat(document.getElementById('cfgMinInboard').value) || 0;
+            const maxInboard = parseFloat(document.getElementById('cfgMaxInboard').value) || 999;
+
+            if (isNaN(min) || isNaN(sec) || isNaN(height) || isNaN(span)) return;
+
+            const overlapWrapper = document.getElementById('overlapWrapper');
+            if (isSweep) {
+                overlapWrapper.classList.add('hidden');
+                document.getElementById('spanLabel').innerText = 'Vyložení (cm)';
+            } else {
+                overlapWrapper.classList.remove('hidden');
+                document.getElementById('spanLabel').innerText = 'Rozteč (cm)';
+            }
+
+            if (mode === 'flexible') {
+                if (isSweep) {
+                    let baseSpan = (height * 0.46);
+                    if (boatType === '2-') span = baseSpan - 0.5;
+                    if (boatType === '4-') span = baseSpan;
+                    if (boatType === '8+') span = baseSpan + 0.5;
+                    span = Math.max(82.0, Math.min(87.0, span)); 
+                } else {
+                    let baseSpan = (height * 0.84);
+                    if (boatType === '1x') span = baseSpan + 0.5;
+                    if (boatType === '2x') span = baseSpan;      
+                    if (boatType === '4x') span = baseSpan - 0.5;
+                    span = Math.max(156.0, Math.min(163.0, span));
+                }
+                document.getElementById('span').value = span.toFixed(1);
+            }
+
+            const totalSeconds = (min * 60) + sec;
+            const pacePerMeter = totalSeconds / 2000;
+            const watts = 2.8 / Math.pow(pacePerMeter, 3);
+
+            let loadFactor = 1.0;
+            if (watts > 380) loadFactor += 0.012;
+            if (watts < 220) loadFactor -= 0.012;
+
+            let inboard = 0;
+            let totalLength = 0;
+            let warnings = [];
+
+            if (!isSweep) {
+                let baseLength = 288.0;
+                if (boatType === '1x') baseLength = 287.5;
+                if (boatType === '2x') baseLength = 288.5;
+                if (boatType === '4x') baseLength = 289.5;
+                
+                totalLength = baseLength * loadFactor;
+                inboard = (span / 2) + 8.5; 
+
+                if (inboard < minInboard) inboard = minInboard;
+                if (inboard > maxInboard) inboard = maxInboard;
+                if (totalLength < minLength) totalLength = minLength;
+                if (totalLength > maxLength) totalLength = maxLength;
+
+                let overlap = (inboard * 2) - span;
+                document.getElementById('resOverlap').innerText = overlap.toFixed(1) + ' cm';
+
+                const overlapElement = document.getElementById('overlapRow');
+                const overlapEval = document.getElementById('overlapEvaluation');
+
+                if (overlap >= 16.0 && overlap <= 22.0) {
+                    overlapElement.className = "p-3 rounded-lg border border-emerald-500/30 bg-emerald-500/10 text-emerald-400";
+                    overlapEval.innerText = "✓ Optimální křížení. Pravá ruka SPODEM.";
+                } else {
+                    overlapElement.className = "p-3 rounded-lg border border-amber-500/30 bg-amber-500/10 text-amber-400";
+                    overlapEval.innerText = overlap < 16.0 ? "⚠ Nízké překrytí (riziko palců)." : "⚠ Vysoké překrytí (příliš nad sebou).";
+                }
+            } else {
+                inboard = span + 30.0; 
+                let baseLength = 372.0; 
+                if (boatType === '2-') baseLength = 370.0;
+                if (boatType === '4-') baseLength = 372.0;
+                if (boatType === '8+') baseLength = 374.0;
+                
+                totalLength = baseLength * loadFactor;
+
+                if (inboard < minInboard) { inboard = minInboard; warnings.push(`Vnitřní páka omezena nastaveným limitem.`); }
+                if (inboard > maxInboard) { inboard = maxInboard; warnings.push(`Vnitřní páka omezena nastaveným limitem.`); }
+                if (totalLength < minLength) { totalLength = minLength; warnings.push(`Délka omezena nastaveným limitem.`); }
+                if (totalLength > maxLength) { totalLength = maxLength; warnings.push(`Délka omezena nastaveným limitem.`); }
+            }
+
+            let outboard = totalLength - inboard;
+            let leverRatio = outboard / inboard;
+
+            let targetTotalArc = 110;
+            if (mode === 'fixed') {
+                let idealSpan = isSweep ? (height * 0.46) : (height * 0.84);
+                let divergence = Math.abs(span - idealSpan);
+                if (divergence > 3) {
+                    targetTotalArc = Math.max(98, 110 - (divergence * 2));
+                    warnings.push(`Fixní rozteč zkracuje efektivní oblouk na cca ${Math.round(targetTotalArc)}°.`);
+                }
+            }
+
+            const warningBox = document.getElementById('warningBox');
+            if (warnings.length > 0) {
+                warningBox.classList.remove('hidden');
+                document.getElementById('warningText').innerHTML = warnings.map(w => `• ${w}`).join('<br>');
+            } else {
+                warningBox.classList.add('hidden');
+            }
+
+            document.getElementById('resWatts').innerText = Math.round(watts) + ' W';
+            document.getElementById('resTotalLength').innerText = totalLength.toFixed(1) + ' cm';
+            document.getElementById('resInboard').innerText = inboard.toFixed(1) + ' cm';
+            document.getElementById('resRatio').innerText = leverRatio.toFixed(2);
+            document.getElementById('resSpanValue').innerText = span.toFixed(1) + ' cm';
+            
+            const catchAngle = Math.round(targetTotalArc * 0.63);
+            const finishAngle = Math.round(targetTotalArc * 0.37);
+            document.getElementById('resAngles').innerText = `-${catchAngle}° do +${finishAngle}° (Rozsah ${Math.round(targetTotalArc)}°)`;
+        }
+
+        // Automatické hlídání změn velikosti okna pro resety tabů
+        window.addEventListener('resize', () => {
+            if (window.innerWidth >= 768) {
+                document.getElementById('tab-inputs').classList.remove('hidden');
+                document.getElementById('tab-limits').classList.remove('hidden');
+                document.getElementById('tab-results').classList.remove('hidden');
+                document.getElementById('tab-results').classList.add('flex');
+            } else {
+                switchMobileTab('tab-inputs');
+            }
+        });
+
+        // BEZPEČNÉ SPUŠTĚNÍ SERVICE WORKERU (Pouze na webovém serveru, ignoruje lokální file:///)
+        if ('serviceWorker' in navigator && window.location.protocol !== 'file:') {
+            const swCode = `
+                const CACHE_NAME = 'rigging-v13';
+                self.addEventListener('install', e => self.skipWaiting());
+                self.addEventListener('activate', e => e.waitUntil(caches.keys().then(keys => Promise.all(keys.map(k => k !== CACHE_NAME && caches.delete(k))))));
+                self.addEventListener('fetch', e => {
+                    e.respondWith(fetch(e.request).catch(() => caches.match(e.request) || new Response("Offline active.")));
+                });
+            `;
+            const blob = new Blob([swCode], { type: 'application/javascript' });
+            navigator.serviceWorker.register(URL.createObjectURL(blob)).catch(err => console.log("PWA SW offline bypass. Running standard mode."));
+        } else {
+            // Informování uživatele na desktopu, že lokální běh z disku je chráněn a funkční
+            document.getElementById('offlineBadge').innerText = "✓ Disk / Local Mode";
+            document.getElementById('offlineBadge').className = "text-[10px] bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 px-2 py-1 rounded-full font-bold";
+        }
+
+        // Prvotní nastavení prvků po načtení skriptu
+        toggleRiggingMode();
+        if (window.innerWidth < 768) switchMobileTab('tab-inputs');
+    </script>
+</body>
+</html>
