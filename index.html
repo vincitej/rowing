@@ -245,7 +245,8 @@ const CYCLE=3000;
 function step(){
   if(u<.4){REC=false;T=u/.4}
   else{REC=true;const x=(u-.4)/.6;T=1-x*x*(3-2*x)}
-  REACH=(k%2)?.88:1;
+//  REACH=(k%2)?.88:1; vizalizace nedotažení
+  REACH=1
 }
 function label(){
   const s=REC?'Návrat':T<.1?'Záběr':T>.92?'Dotažení':'Tah';
