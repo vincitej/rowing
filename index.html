@@ -103,7 +103,7 @@ svg text.a{fill:var(--fg)}
     <div class="tile"><span id="rSt">Rozteč</span><b id="rS">–</b></div>
     <div class="tile" id="ovRow"><span>Překrytí rukojetí</span><b id="rO">–</b></div>
     <div class="tile"><span>Výkon na trenažéru</span><b id="rW">–</b></div>
-    <div class="tile"><span>Záběr / dotah</span><b id="rA">–</b><small id="rArc"></small></div>
+    <div class="tile"><span>Ideální začátek / konec tempa</span><b id="rA">–</b><small id="rArc"></small></div>
   </div>
   <p class="warn" id="warn"></p>
 </section>
@@ -248,7 +248,7 @@ function step(){
   REACH=(k%2)?.88:1;
 }
 function label(){
-  const s=REC?'Návrat':T<.1?'Záběr':T>.92?'Dotah':'Tah';
+  const s=REC?'Návrat':T<.1?'Záběr':T>.92?'Dotažení':'Tah';
   const txt=s+(playing&&REACH<1?' · nedotažený':'');
   if($('phase').textContent!==txt)$('phase').textContent=txt;
 }
